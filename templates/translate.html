@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Travel Amigo - Translator</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background-image: url('https://media.istockphoto.com/id/1869441600/photo/businessman-holding-a-smartphone-to-translation-of-foreign-languages-on-mobile-app-symbol-of.jpg?s=612x612&w=0&k=20&c=zF8rXtu5Sef6woeSrANn0TPqQFHSQi9D14tVpt3l7oM='); /* Replace with your image URL */
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      font-family: Arial, sans-serif;
+      color: black; /* Ensures the text is black */
+    }
+    .container {
+      max-width: 600px;
+      margin-top: 60px;
+      background-color: rgba(255, 255, 255, 0.8); /* Transparent background */
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    .mic-btn {
+      border: none;
+      background-color: transparent;
+      margin-left: 10px;
+    }
+    .mic-btn:hover {
+      cursor: pointer;
+    }
+    h2 {
+      color: #3980ab;
+    }
+    .form-label {
+      font-weight: bold;
+    }
+    .btn {
+      border-radius: 25px;
+      font-weight: bold;
+    }
+    .btn-outline-secondary {
+      border-radius: 25px;
+      border: 2px solid #3980ab;
+      color: #3980ab;
+    }
+    .btn-outline-secondary:hover {
+      background-color: #3980ab;
+      color: white;
+    }
+    .btn-primary {
+      background-color: #3980ab;
+      border: none;
+    }
+    .btn-primary:hover {
+      background-color: #336b8e;
+    }
+    #translatedText {
+      font-size: 1.25rem;
+      color: black; /* Set translated text color to black */
+    }
+  </style>
+</head>
+<body>
+  <div class="container text-center">
+    <h2 class="mb-4">🌐 Travel Amigo Translator</h2>
+
+    <div class="mb-3 text-start">
+      <label for="sourceText" class="form-label">Enter Text:</label>
+      <div class="d-flex">
+        <input type="text" id="sourceText" class="form-control" placeholder="Type something to translate...">
+        <button class="mic-btn" onclick="startDictation()">
+          🎤
+        </button>
+      </div>
+    </div>
+
+    <div class="mb-3 text-start">
+      <label for="targetLang" class="form-label">Translate To:</label>
+      <select id="targetLang" class="form-select">
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+        <option value="fr">French</option>
+        <option value="es">Spanish</option>
+        <option value="de">German</option>
+        <option value="ta">Tamil</option>
+        <option value="te">Telugu</option>
+        <option value="zh">Chinese</option>
+        <!-- Add more as needed -->
+      </select>
+    </div>
+
+    <button class="btn btn-primary" onclick="translateText()">Translate</button>
+
+    <div class="mt-4">
+      <h5>🔄 Translated Text:</h5>
+      <p id="translatedText" class="fs-5"></p>
+    </div>
+
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary mt-3">⬅️ Back to Dashboard</a>
+  </div>
+
+  <script>
+    function translateText() {
+      const text = document.getElementById('sourceText').value;
+      const lang = document.getElementById('targetLang').value;
+
+      fetch('/api/translate', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ text, target_lang: lang })
+      })
+      .then(res => res.json())
+      .then(data => {
+        console.log("Translation response:", data);
+        document.getElementById('translatedText').innerText = data.translated_text || 'Translation failed.';
+      })
+      .catch(err => {
+        console.error("Fetch error:", err);
+        document.getElementById('translatedText').innerText = 'Error occurred.';
+      });
+    }
+
+    function startDictation() {
+      if (!('webkitSpeechRecognition' in window)) {
+        alert('Speech recognition not supported in this browser.');
+        return;
+      }
+
+      const recognition = new webkitSpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('sourceText').value = transcript;
+      };
+
+      recognition.onerror = function(event) {
+        console.error('Speech recognition error:', event);
+      };
+
+      recognition.start();
+    }
+  </script>
+</body>
+</html>

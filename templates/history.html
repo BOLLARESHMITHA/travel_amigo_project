@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Travel Amigo - Travel History</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url('https://tourismnotes.com/wp-content/uploads/2019/07/How-to-Make-Travel-History.jpg') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 50px auto;
+      padding: 30px;
+      border-radius: 12px;
+      background-color: rgba(0, 0, 0, 0.4); /* light transparent black */
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 30px;
+      color: #ffffff;
+    }
+
+    #history-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .history-item {
+      background-color: rgba(255, 255, 255, 0.1);
+      padding: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 10px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(5px);
+    }
+
+    .history-item h4 {
+      margin: 0 0 10px;
+      color: #ffdc73;
+    }
+
+    .history-item p {
+      margin: 5px 0;
+      color: #f0f0f0;
+    }
+
+    .back-link {
+      display: block;
+      margin-top: 25px;
+      text-align: center;
+      color: #ffee99;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .back-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Your Travel History</h1>
+
+    {% set seen_places = [] %}
+    {% set has_history = false %}
+    <ul id="history-list">
+      {% for itinerary in itineraries %}
+        {% if itinerary.place and itinerary.place not in seen_places %}
+          {% set _ = seen_places.append(itinerary.place) %}
+          {% set has_history = true %}
+          <li class="history-item">
+            <h4>{{ itinerary.place }}</h4>
+            <p><strong>Date:</strong> {{ itinerary.date }}</p>
+            <p><strong>Notes:</strong> {{ itinerary.notes }}</p>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+
+    {% if not has_history %}
+      <p>No travel history available yet.</p>
+    {% endif %}
+
+    <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+  </div>
+</body>
+</html>

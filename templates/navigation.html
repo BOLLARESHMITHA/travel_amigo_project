@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Navigation</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+
+        h2 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        #map {
+            height: 600px;
+            width: 100%;
+            margin-top: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <h2>Your Itinerary Map</h2>
+    <div id="map"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script>
+        const userId = {{ user_id | tojson }};  // FIXED: Safe injection for JS
+
+        let map;
+
+        function initMap() {
+            map = L.map('map').setView([20.5937, 78.9629], 5);  // Center of India
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 18,
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+        }
+
+        async function loadItinerary() {
+            try {
+                const updateRes = await fetch(`/api/update_itinerary/${userId}`);
+                const data = await updateRes.json();
+
+                console.log("Fetched itinerary:", data);  // Debug log
+
+                if (!data || data.length === 0) {
+                    alert("No itinerary found.");
+                    return;
+                }
+
+                let bounds = [];
+
+                data.forEach(item => {
+                    const lat = parseFloat(item.latitude);
+                    const lng = parseFloat(item.longitude);
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                        const marker = L.marker([lat, lng]).addTo(map);
+                        marker.bindPopup(`<strong>${item.place}</strong><br>${item.date}<br>${item.notes}`);
+                        bounds.push([lat, lng]);
+                    }
+                });
+
+                if (bounds.length > 0) {
+                    map.fitBounds(bounds);
+                }
+
+            } catch (err) {
+                console.error("Error loading itinerary:", err);
+                alert("Failed to load itinerary.");
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initMap();
+            loadItinerary();
+        });
+    </script>
+</body>
+</html>
